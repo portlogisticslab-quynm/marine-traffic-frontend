@@ -315,9 +315,17 @@ async function loadHistory({ keepTime = false } = {}) {
     `${data.n_vessels} tàu, ${data.n_points.toLocaleString('vi-VN')} điểm` +
       ` (mỗi tàu ≥ ${data.step_s || 'tất cả'}${data.step_s ? ' s' : ''}/điểm) · ${ms} ms`,
   );
+  if (data.n_points === 0) {
+    setStatus(
+      'Không có vị trí AIS nào trong khoảng giờ và vùng bản đồ này, nên chưa phát được. ' +
+        'Kiểm tra lại ngày (giờ Việt Nam) hoặc dữ liệu đã nạp vào CSDL.',
+      true,
+    );
+  }
   if (!keepTime) setTime(firstDataTime(state.vessels, state.start, state.end));
   else setTime(state.time);
   $('play').disabled = state.vessels.length === 0;
+  $('play').title = state.vessels.length === 0 ? 'Chưa có dữ liệu để phát' : 'Phát / tạm dừng (phím cách)';
   $('slider').disabled = state.vessels.length === 0;
 }
 
