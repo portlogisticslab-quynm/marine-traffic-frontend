@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ghi nhãn tình huống gặp tàu – Cái Mép – Thị Vải</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/playback.css">
+  <link rel="stylesheet" href="css/review.css">
+</head>
+<body class="review">
+  <header class="topbar">
+    <h1>Ghi nhãn tình huống gặp tàu</h1>
+    <form id="query" class="query">
+      <label>Từ ngày <input type="date" id="date" required></label>
+      <label>Số ngày <input type="number" id="days" min="1" max="31" value="1"></label>
+      <label>Mức tối thiểu
+        <select id="level">
+          <option value="">tất cả</option>
+          <option value="low">thấp</option>
+          <option value="medium" selected>trung bình</option>
+          <option value="high">cao</option>
+        </select>
+      </label>
+      <label>Loại
+        <select id="type">
+          <option value="">tất cả</option>
+          <option value="head_on">đối hướng</option>
+          <option value="overtaking">vượt</option>
+          <option value="crossing">cắt hướng</option>
+          <option value="parallel">song song</option>
+          <option value="converging">hội tụ</option>
+        </select>
+      </label>
+      <label>Đoạn <input type="text" id="segment" size="3" placeholder="S3"></label>
+      <label><input type="checkbox" id="unlabelled"> chỉ ca chưa gắn nhãn</label>
+      <button type="submit">Tải danh sách</button>
+      <span id="status" class="status" role="status"></span>
+    </form>
+  </header>
+
+  <main class="review-layout">
+    <aside class="enc-list-wrap">
+      <div id="list-summary" class="summary">–</div>
+      <ul id="enc-list" class="enc-list"></ul>
+    </aside>
+
+    <section class="review-center">
+      <div id="map" class="map" aria-label="Bản đồ phát lại tình huống"></div>
+      <div class="player">
+        <button id="play" type="button" disabled aria-label="Phát / tạm dừng">▶</button>
+        <label class="speed">Tốc độ
+          <select id="speed">
+            <option value="1">1×</option>
+            <option value="5">5×</option>
+            <option value="10" selected>10×</option>
+            <option value="30">30×</option>
+          </select>
+        </label>
+        <input id="slider" type="range" min="0" max="1" step="1" value="0" disabled
+               aria-label="Thời điểm phát">
+        <output id="clock" class="clock">--:--:--</output>
+      </div>
+      <div class="chart-wrap">
+        <svg id="chart" class="chart" viewBox="0 0 640 190" preserveAspectRatio="none"
+             role="img" aria-label="Khoảng cách và dự báo theo thời gian"></svg>
+        <div id="chart-legend" class="chart-legend"></div>
+      </div>
+    </section>
+
+    <aside class="side review-side">
+      <section>
+        <h2>Tình huống</h2>
+        <div id="detail" class="detail">Chọn một tình huống trong danh sách.</div>
+      </section>
+      <section>
+        <h2>Nhãn chuyên gia</h2>
+        <form id="label-form" class="label-form">
+          <div class="label-choices" id="label-choices"></div>
+          <label>Ghi chú <textarea id="note" rows="3" maxlength="4000"
+            placeholder="Ví dụ: tàu B giảm máy sớm, khoảng cách ngang đủ"></textarea></label>
+          <label>Người gắn nhãn <input type="text" id="labeler" required maxlength="200"
+            placeholder="Họ tên / mã hoa tiêu"></label>
+          <details>
+            <summary>Mã ghi nhãn</summary>
+            <label>X-Label-Token <input type="password" id="token" autocomplete="off"></label>
+            <p class="hint">Chỉ cần khi máy chủ đặt LABEL_TOKEN. Lưu trong trình duyệt này.</p>
+          </details>
+          <div class="label-buttons">
+            <button type="submit" id="save" disabled>Lưu nhãn</button>
+            <button type="button" id="save-next" disabled>Lưu và sang ca tiếp</button>
+          </div>
+          <p class="hint">Phím tắt: 1 an toàn · 2 cần chú ý · 3 nguy hiểm · Space phát/dừng ·
+            N ca chưa gắn nhãn tiếp theo.</p>
+          <div id="label-status" class="label-status" role="status"></div>
+        </form>
+        <ul id="label-history" class="label-history"></ul>
+      </section>
+    </aside>
+  </main>
+
+  <div class="notice">
+    Mức rủi ro là <b>chỉ báo xung đột tiềm năng</b>, không phải xác suất va chạm. Công cụ hỗ trợ quyết
+    định, không thay thế VTS. Giờ hiển thị theo Asia/Ho_Chi_Minh.
+    <span id="gis-note"></span>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="js/review.js"></script>
+</body>
+</html>
