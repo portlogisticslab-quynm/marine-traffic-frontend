@@ -16,10 +16,13 @@ Backend, database và Docker Compose nằm ở repo
 
 ```
 playback.html            màn hình phát lại hành trình tàu (giai đoạn 2)
-css/playback.css
+review.html              ghi nhãn chuyên gia cho tình huống gặp tàu (giai đoạn 3)
+css/playback.css, css/review.css
 js/config.js             địa chỉ API backend, hàm gọi API
 js/playback-core.js      hàm thuần (nội suy, màu, giờ VN) – có unit test
 js/playback.js           bản đồ Leaflet + lớp canvas vẽ tàu, thanh thời gian
+js/review-core.js        hàm thuần của trang ghi nhãn (biểu đồ, bộ lọc, định dạng) – có unit test
+js/review.js             phát lại một encounter, biểu đồ DCPA/D_meet, form gắn nhãn
 tests/                   unit test (node --test)
 ```
 
@@ -34,8 +37,9 @@ tests/                   unit test (node --test)
    python -m http.server 8080
    ```
 
-3. Mở `http://localhost:8080/playback.html`. Trang dùng ES module nên không mở trực tiếp bằng
-   `file://` được.
+3. Mở `http://localhost:8080/playback.html` (phát lại) hoặc
+   `http://localhost:8080/review.html?date=2026-12-14` (ghi nhãn tình huống gặp tàu).
+   Trang dùng ES module nên không mở trực tiếp bằng `file://` được.
 
 Đổi địa chỉ API: thêm `?api=https://api.example.vn` vào URL (được nhớ trong trình duyệt; `?api=`
 rỗng để xóa).
@@ -53,6 +57,18 @@ rỗng để xóa).
 - Danh sách transit trong khoảng giờ (chiều, chất lượng); nhấp để nhảy tới lúc tàu vào luồng.
 - Dữ liệu được backend giảm mẫu theo độ phóng (`/api/v1/ais/history?zoom=`); khi phóng to hoặc
   kéo ra ngoài vùng đã tải, trang tự tải lại với độ chi tiết phù hợp.
+
+## Trang ghi nhãn chuyên gia (`review.html`)
+
+- Lọc tình huống gặp tàu theo ngày, số ngày, mức rủi ro tối thiểu, loại, đoạn luồng, "chỉ ca chưa
+  gắn nhãn" → **Tải danh sách**. Danh sách xếp theo thời điểm hai tàu gần nhau nhất.
+- Chọn một tình huống: bản đồ zoom quanh cặp tàu (tàu A xanh, tàu B cam), phát lại 1–30×; biểu đồ
+  khoảng cách thực, DCPA chuẩn (đỏ) và D_meet theo luồng (xanh) theo thời gian, vạch đứt là thời
+  điểm cảnh báo. Nhấp biểu đồ để tua.
+- Chọn **An toàn / Cần chú ý / Nguy hiểm** (phím 1/2/3), ghi chú, tên người gắn nhãn →
+  **Lưu nhãn** hoặc **Lưu và sang ca tiếp** (phím N: ca chưa gắn nhãn kế tiếp).
+- Nếu backend đặt `LABEL_TOKEN`, nhập mã trong mục "Mã ghi nhãn" (lưu trong trình duyệt này).
+- Mức rủi ro là chỉ báo xung đột tiềm năng, không phải xác suất va chạm; không thay thế VTS.
 
 ## Kiểm thử
 

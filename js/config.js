@@ -38,3 +38,21 @@ export async function apiGet(path, query = {}) {
   }
   return res.json();
 }
+
+export async function apiPost(path, body, headers = {}) {
+  const res = await fetch(new URL(`${API_BASE}${path}`, window.location.href), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    let detail = res.statusText;
+    try {
+      detail = JSON.stringify((await res.json()).detail);
+    } catch {
+      /* keep statusText */
+    }
+    throw new Error(`${res.status} ${detail}`);
+  }
+  return res.json();
+}
