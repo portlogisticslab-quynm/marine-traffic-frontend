@@ -17,12 +17,15 @@ Backend, database và Docker Compose nằm ở repo
 ```
 playback.html            màn hình phát lại hành trình tàu (giai đoạn 2)
 review.html              ghi nhãn chuyên gia cho tình huống gặp tàu (giai đoạn 3)
-css/playback.css, css/review.css
+analytics.html           dashboard giao thông và năng lực luồng (giai đoạn 4, Plotly)
+css/playback.css, css/review.css, css/analytics.css
 js/config.js             địa chỉ API backend, hàm gọi API
 js/playback-core.js      hàm thuần (nội suy, màu, giờ VN) – có unit test
 js/playback.js           bản đồ Leaflet + lớp canvas vẽ tàu, thanh thời gian
 js/review-core.js        hàm thuần của trang ghi nhãn (biểu đồ, bộ lọc, định dạng) – có unit test
 js/review.js             phát lại một encounter, biểu đồ DCPA/D_meet, form gắn nhãn
+js/analytics-core.js     hàm thuần của dashboard (khung thời gian VN, CSV, chuỗi dữ liệu) – có unit test
+js/analytics.js          gọi API /traffic/* và /tide/windows, vẽ biểu đồ Plotly, xuất CSV/Excel
 tests/                   unit test (node --test)
 ```
 
@@ -38,7 +41,8 @@ tests/                   unit test (node --test)
    ```
 
 3. Mở `http://localhost:8080/playback.html` (phát lại) hoặc
-   `http://localhost:8080/review.html?date=2026-12-14` (ghi nhãn tình huống gặp tàu).
+   `http://localhost:8080/review.html?date=2026-12-14` (ghi nhãn tình huống gặp tàu), hoặc
+   `http://localhost:8080/analytics.html?date=2026-11-01&days=30` (dashboard giao thông).
    Trang dùng ES module nên không mở trực tiếp bằng `file://` được.
 
 Đổi địa chỉ API: thêm `?api=https://api.example.vn` vào URL (được nhớ trong trình duyệt; `?api=`
@@ -69,6 +73,20 @@ rỗng để xóa).
   **Lưu nhãn** hoặc **Lưu và sang ca tiếp** (phím N: ca chưa gắn nhãn kế tiếp).
 - Nếu backend đặt `LABEL_TOKEN`, nhập mã trong mục "Mã ghi nhãn" (lưu trong trình duyệt này).
 - Mức rủi ro là chỉ báo xung đột tiềm năng, không phải xác suất va chạm; không thay thế VTS.
+
+## Dashboard giao thông và năng lực (`analytics.html`)
+
+- Bộ lọc một hàng: từ ngày, số ngày (tối đa 93), đoạn, chiều, cỡ tàu → **Cập nhật** (đổi đoạn /
+  chiều / cỡ tàu thì tự cập nhật).
+- Biểu đồ: lưu lượng theo giờ trong ngày và theo ngày; headway tại cổng đầu đoạn (chọn đoạn để đổi
+  cổng, mặc định G2 – đầu S3); tốc độ theo đoạn và cỡ tàu (vạch nhỏ = P85); chiếm dụng block theo
+  UIC 406 với đường ngưỡng; thời gian chờ ở khu neo P50/P95 theo lý do **suy luận**; cơ cấu cỡ tàu;
+  cửa sổ triều cho một ngày và một mớn nước; bảng tóm tắt theo đoạn.
+- Nút **CSV** trên từng biểu đồ tải dữ liệu đang hiển thị (UTF-8 có BOM, mở được bằng Excel);
+  **Xuất Excel** tải file .xlsx nhiều sheet từ backend (`/api/v1/traffic/export.xlsx`).
+- Dòng trên cùng luôn hiện lần chạy phân tích gần nhất, phiên bản tham số và tuổi dữ liệu; khi dữ
+  liệu là kịch bản tổng hợp sẽ có nhãn **DỮ LIỆU TỔNG HỢP**.
+- Plotly tải từ unpkg (có kiểm tra SRI).
 
 ## Kiểm thử
 
