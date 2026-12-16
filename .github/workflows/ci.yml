@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Unit tests (playback and review core)
+      - name: Unit tests (playback, review and analytics core)
         run: node --test
       - name: Syntax check of browser modules
         run: for f in js/*.js; do node --check "$f"; done

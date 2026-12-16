@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phân tích giao thông và năng lực luồng – Cái Mép – Thị Vải</title>
+  <link rel="stylesheet" href="css/analytics.css">
+  <script src="https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js"
+          integrity="sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7"
+          crossorigin="anonymous"></script>
+</head>
+<body class="viz-root">
+  <header class="topbar">
+    <h1>Giao thông &amp; năng lực luồng</h1>
+    <nav class="nav"><a href="playback.html">Phát lại</a> · <a href="review.html">Ghi nhãn</a></nav>
+    <form id="filters" class="filters">
+      <label>Từ ngày <input type="date" id="date" required></label>
+      <label>Số ngày <input type="number" id="days" min="1" max="93" value="30"></label>
+      <label>Đoạn
+        <select id="segment"><option value="">tất cả</option></select>
+      </label>
+      <label>Chiều
+        <select id="direction">
+          <option value="all">cả hai</option>
+          <option value="inbound">vào</option>
+          <option value="outbound">ra</option>
+        </select>
+      </label>
+      <label>Cỡ tàu
+        <select id="size">
+          <option value="all">tất cả</option>
+          <option value="small">nhỏ (&lt;100 m)</option>
+          <option value="medium">trung bình (100–200 m)</option>
+          <option value="large">lớn (200–300 m)</option>
+          <option value="very_large">rất lớn (≥300 m)</option>
+        </select>
+      </label>
+      <button type="submit">Cập nhật</button>
+      <a id="xlsx" class="button secondary" href="#" download>Xuất Excel</a>
+      <span id="status" class="status" role="status"></span>
+    </form>
+  </header>
+
+  <div id="meta" class="meta">–</div>
+
+  <main class="content">
+    <section class="kpis" aria-label="Chỉ số chính">
+      <div class="kpi"><span class="kpi-label">Đoạn đông nhất</span><span id="k-busy" class="kpi-value">–</span><span id="k-busy-sub" class="kpi-sub"></span></div>
+      <div class="kpi"><span class="kpi-label">Lượt chờ ở khu neo</span><span id="k-waits" class="kpi-value">–</span><span id="k-waits-sub" class="kpi-sub"></span></div>
+      <div class="kpi"><span class="kpi-label">Block chiếm dụng cao nhất (UIC 406)</span><span id="k-uic" class="kpi-value">–</span><span id="k-uic-sub" class="kpi-sub"></span></div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <header><h2>Lưu lượng theo giờ trong ngày</h2><button class="csv" data-key="hour">CSV</button></header>
+        <p class="hint">Số lượt vào đoạn trung bình mỗi giờ (giờ Việt Nam).</p>
+        <div id="c-hour" class="plot"></div>
+      </article>
+      <article class="card">
+        <header><h2>Lưu lượng theo ngày</h2><button class="csv" data-key="day">CSV</button></header>
+        <p class="hint">Số lượt vào đoạn mỗi ngày.</p>
+        <div id="c-day" class="plot"></div>
+      </article>
+      <article class="card">
+        <header><h2>Headway tại cổng đầu đoạn</h2><button class="csv" data-key="headway">CSV</button></header>
+        <p class="hint" id="h-headway">Phân bố khoảng cách thời gian giữa hai tàu liên tiếp cùng chiều (phút).</p>
+        <div id="c-headway" class="plot"></div>
+      </article>
+      <article class="card">
+        <header><h2>Tốc độ theo đoạn và cỡ tàu</h2><button class="csv" data-key="speed">CSV</button></header>
+        <p class="hint">Tốc độ trung bình không gian (kn); vạch nhỏ = P85.</p>
+        <div id="c-speed" class="plot"></div>
+      </article>
+      <article class="card">
+        <header><h2>Chiếm dụng block (UIC 406)</h2><button class="csv" data-key="occupancy">CSV</button></header>
+        <p class="hint" id="h-occ">Tỷ lệ thời gian nén lịch chạy mỗi ngày / 24 h. Đường đứt: ngưỡng khuyến nghị.</p>
+        <div id="c-occ" class="plot"></div>
+      </article>
+      <article class="card">
+        <header><h2>Thời gian chờ ở khu neo P50 / P95</h2><button class="csv" data-key="waiting">CSV</button></header>
+        <p class="hint">Lý do là <strong>suy luận</strong> từ cửa sổ triều và chiếm dụng block, không phải quan sát trực tiếp.</p>
+        <div id="c-wait" class="plot"></div>
+      </article>
+      <article class="card">
+        <header><h2>Cơ cấu cỡ tàu theo đoạn</h2><button class="csv" data-key="size">CSV</button></header>
+        <p class="hint">Số lượt qua đoạn theo cỡ tàu (chiều dài).</p>
+        <div id="c-size" class="plot"></div>
+      </article>
+      <article class="card">
+        <header><h2>Cửa sổ triều</h2><button class="csv" data-key="tide">CSV</button></header>
+        <form id="tide-form" class="tide-form">
+          <label>Ngày <input type="date" id="tide-date"></label>
+          <label>Mớn nước (m) <input type="number" id="tide-draught" min="3" max="20" step="0.1" value="12.5"></label>
+          <button type="submit">Xem</button>
+        </form>
+        <div id="c-tide" class="plot"></div>
+        <table id="tide-table" class="table"></table>
+      </article>
+    </section>
+
+    <section class="card wide">
+      <header><h2>Bảng tóm tắt theo đoạn</h2><button class="csv" data-key="summary">CSV</button></header>
+      <table id="summary" class="table"></table>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Công cụ hỗ trợ quyết định, không thay thế VTS. Hình học luồng là PLACEHOLDER cho tới khi có bình đồ chính thức.
+  </footer>
+  <script type="module" src="js/analytics.js"></script>
+</body>
+</html>
