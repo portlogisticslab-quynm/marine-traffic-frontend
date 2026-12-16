@@ -18,7 +18,8 @@ Backend, database và Docker Compose nằm ở repo
 playback.html            màn hình phát lại hành trình tàu (giai đoạn 2)
 review.html              ghi nhãn chuyên gia cho tình huống gặp tàu (giai đoạn 3)
 analytics.html           dashboard giao thông và năng lực luồng (giai đoạn 4, Plotly)
-css/playback.css, css/review.css, css/analytics.css
+capacity.html            mô phỏng năng lực luồng: chạy kịch bản, kết quả, đường biên an toàn – năng lực (giai đoạn 5)
+css/playback.css, css/review.css, css/analytics.css, css/capacity.css
 js/config.js             địa chỉ API backend, hàm gọi API
 js/playback-core.js      hàm thuần (nội suy, màu, giờ VN) – có unit test
 js/playback.js           bản đồ Leaflet + lớp canvas vẽ tàu, thanh thời gian
@@ -26,6 +27,8 @@ js/review-core.js        hàm thuần của trang ghi nhãn (biểu đồ, bộ 
 js/review.js             phát lại một encounter, biểu đồ DCPA/D_meet, form gắn nhãn
 js/analytics-core.js     hàm thuần của dashboard (khung thời gian VN, CSV, chuỗi dữ liệu) – có unit test
 js/analytics.js          gọi API /traffic/* và /tide/windows, vẽ biểu đồ Plotly, xuất CSV/Excel
+js/capacity-core.js      hàm thuần của trang mô phỏng (KTC, đường biên, nhóm kịch bản) – có unit test
+js/capacity.js           gọi API /capacity/*, chạy mô phỏng nền và theo dõi tiến độ, vẽ đường biên
 tests/                   unit test (node --test)
 ```
 

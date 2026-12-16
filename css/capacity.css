@@ -1,0 +1,10 @@
+/* Capacity simulation page (phase 5); builds on analytics.css. */
+.card h3 { font-size: 13px; margin: 8px 0 2px; color: var(--text-secondary); font-weight: 600; }
+.plot.tall { height: 420px; }
+.safe { margin: 4px 0; font-size: 13.5px; }
+.safe strong { color: var(--accent); }
+.los { display: inline-block; min-width: 1.6em; text-align: center; border-radius: 4px; color: #fff; padding: 0 4px; }
+.ok { color: #008a17; }
+.bad { color: #ec4647; }
+#kpis { margin: 6px 0; }
+.table td.left { text-align: left; }
