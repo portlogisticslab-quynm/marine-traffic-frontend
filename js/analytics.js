@@ -1,5 +1,5 @@
 // Traffic & capacity dashboard (phase 4). Calls only the project backend (API_BASE).
-import { API_BASE, apiGet } from './config.js';
+import { API_BASE, apiGet, authHeaders } from './config.js';
 import {
   DIRECTION_LABELS,
   ENTRY_GATE,
@@ -380,6 +380,27 @@ async function loadTide() {
     $('tide-table').innerHTML = `<caption class="error">Lỗi: ${e.message}</caption>`;
   }
 }
+
+// The Excel export needs the login token, which a plain link cannot send: download via fetch.
+$('xlsx').addEventListener('click', async (ev) => {
+  ev.preventDefault();
+  const url = $('xlsx').href;
+  if (!url || url.endsWith('#')) return;
+  try {
+    const res = await fetch(url, { headers: authHeaders() });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'traffic.xlsx';
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  } catch (e) {
+    setStatus(`Lỗi xuất Excel: ${e.message}`);
+  }
+});
 
 async function load() {
   const sel = selected();

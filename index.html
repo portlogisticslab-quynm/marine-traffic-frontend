@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3b5f">
+  <title>Bản đồ tàu trực tiếp – Cái Mép – Thị Vải</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/live.css">
+</head>
+<body>
+  <header class="banner">
+    <div class="brand">Port Traffic Intelligence <span>· luồng Cái Mép – Thị Vải</span></div>
+    <div class="notice" role="note">Công cụ hỗ trợ phân tích – không thay thế VTS</div>
+    <div class="station">
+      <span id="conn" class="conn off" title="Kết nối trực tiếp">●</span>
+      <span id="station">Trạm thu: –</span>
+      <span id="delay" class="delay" hidden></span>
+    </div>
+    <div class="user">
+      <span id="user-label">Khách</span>
+      <button id="login-btn" type="button">Đăng nhập</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="live" aria-selected="true">Bản đồ trực tiếp</button>
+    <button role="tab" data-tab="risk" aria-selected="false">Rủi ro va chạm <b id="risk-count" class="count" hidden></b></button>
+    <button role="tab" data-tab="analytics" aria-selected="false">Phân tích giao thông</button>
+    <button role="tab" data-tab="capacity" aria-selected="false">Năng lực luồng</button>
+  </nav>
+
+  <main>
+    <section id="tab-live" class="panel active" role="tabpanel">
+      <div id="map" class="map" aria-label="Bản đồ tàu trực tiếp"></div>
+
+      <details id="filters" class="filters">
+        <summary>Bộ lọc <span id="filter-summary"></span></summary>
+        <fieldset>
+          <legend>Loại tàu</legend>
+          <div id="type-filter" class="types"></div>
+        </fieldset>
+        <fieldset class="row">
+          <legend>Chiều dài (m)</legend>
+          <label>từ <input id="len-min" type="number" min="0" step="10" inputmode="numeric"></label>
+          <label>đến <input id="len-max" type="number" min="0" step="10" inputmode="numeric"></label>
+        </fieldset>
+        <fieldset class="row">
+          <legend>Đoạn luồng</legend>
+          <select id="segment-filter"><option value="">Tất cả</option></select>
+        </fieldset>
+        <fieldset class="row">
+          <legend>Mức rủi ro cảnh báo</legend>
+          <select id="level-filter">
+            <option value="">Tất cả</option>
+            <option value="medium">Trung bình trở lên</option>
+            <option value="high">Chỉ mức cao</option>
+          </select>
+        </fieldset>
+        <label class="check"><input id="show-old" type="checkbox"> Hiện tàu mất tín hiệu &gt; 10 phút (gạch chéo)</label>
+        <label class="check"><input id="only-alerts" type="checkbox"> Chỉ hiện tàu đang có cảnh báo</label>
+        <button id="filter-reset" type="button" class="secondary">Xóa lọc</button>
+      </details>
+
+      <div class="legend-box" id="legend-box">
+        <ul id="legend" class="legend"></ul>
+        <div class="age-legend"><i class="fresh"></i>mới <i class="stale"></i>&gt; 3 phút <i class="old"></i>&gt; 10 phút</div>
+      </div>
+
+      <aside id="alerts-panel" class="alerts" aria-label="Danh sách cảnh báo">
+        <header>
+          <h2>Cảnh báo <span id="alert-count">0</span></h2>
+          <button id="alerts-close" type="button" class="icon" aria-label="Đóng danh sách">×</button>
+        </header>
+        <p id="alerts-note" class="hint"></p>
+        <ul id="alert-list" class="alert-list"></ul>
+        <p class="hint">Mức theo route-aware CPA (dọc tim luồng); std CPA để đối chiếu. Đây là chỉ báo
+          xung đột tiềm năng, không phải xác suất va chạm. Nhấp một cảnh báo để phóng tới cặp tàu.</p>
+      </aside>
+      <button id="alerts-toggle" type="button" class="alerts-toggle">Cảnh báo <b id="alert-badge">0</b></button>
+      <div id="visible" class="visible"></div>
+    </section>
+
+    <section id="tab-risk" class="panel" role="tabpanel">
+      <div class="risk-wrap">
+        <div class="risk-head">
+          <h2>Cảnh báo va chạm trực tiếp</h2>
+          <label>Gồm cảnh báo đã đóng trong
+            <select id="risk-closed">
+              <option value="0">0 phút</option>
+              <option value="60" selected>1 giờ</option>
+              <option value="360">6 giờ</option>
+              <option value="1440">24 giờ</option>
+            </select>
+          </label>
+          <a href="review.html" class="button secondary" target="_blank" rel="noopener">Gán nhãn chuyên gia (review)</a>
+          <a href="playback.html" class="button secondary" target="_blank" rel="noopener">Phát lại lịch sử</a>
+        </div>
+        <p id="risk-note" class="hint"></p>
+        <div class="table-scroll">
+          <table id="risk-table" class="risk-table">
+            <thead>
+              <tr>
+                <th>Trạng thái</th><th>Mức (route)</th><th>Mức std</th><th>Cặp tàu</th><th>Loại gặp</th>
+                <th>Đoạn</th><th>D_meet</th><th>t_meet</th><th>DCPA</th><th>TCPA</th><th>Khoảng cách</th>
+                <th>Mở lúc</th><th>Đóng lúc</th><th>Tuổi dữ liệu</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-analytics" class="panel" role="tabpanel">
+      <iframe data-src="analytics.html" title="Phân tích giao thông"></iframe>
+    </section>
+    <section id="tab-capacity" class="panel" role="tabpanel">
+      <iframe data-src="capacity.html" title="Năng lực luồng"></iframe>
+    </section>
+    <div id="role-gate" class="role-gate" hidden>
+      <p>Mục này cần quyền <b>Researcher</b> trở lên.</p>
+      <button type="button" class="open-login">Đăng nhập</button>
+    </div>
+  </main>
+
+  <dialog id="login-dialog">
+    <form id="login-form" method="dialog">
+      <h2>Đăng nhập</h2>
+      <label>Tên đăng nhập <input id="login-user" autocomplete="username" required></label>
+      <label>Mật khẩu <input id="login-pass" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="error" role="alert"></p>
+      <div class="actions">
+        <button type="button" id="login-cancel" class="secondary">Hủy</button>
+        <button type="submit" id="login-submit">Đăng nhập</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="js/live.js"></script>
+</body>
+</html>
