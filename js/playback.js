@@ -6,6 +6,7 @@ import {
   LEGEND,
   TRAIL_S,
   arrowLengthPx,
+  firstDataTime,
   formatAge,
   formatLocal,
   formatLocalHM,
@@ -314,7 +315,7 @@ async function loadHistory({ keepTime = false } = {}) {
     `${data.n_vessels} tàu, ${data.n_points.toLocaleString('vi-VN')} điểm` +
       ` (mỗi tàu ≥ ${data.step_s || 'tất cả'}${data.step_s ? ' s' : ''}/điểm) · ${ms} ms`,
   );
-  if (!keepTime) setTime(state.start);
+  if (!keepTime) setTime(firstDataTime(state.vessels, state.start, state.end));
   else setTime(state.time);
   $('play').disabled = state.vessels.length === 0;
   $('slider').disabled = state.vessels.length === 0;

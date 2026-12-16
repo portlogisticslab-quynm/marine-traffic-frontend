@@ -5,6 +5,7 @@ import test from 'node:test';
 import {
   arrowLengthPx,
   bisectRight,
+  firstDataTime,
   formatAge,
   lerpAngle,
   localDate,
@@ -85,4 +86,14 @@ test('formatAge', () => {
   assert.equal(formatAge(45), '45 s');
   assert.equal(formatAge(600), '10 phút');
   assert.equal(formatAge(7560), '2,1 giờ');
+});
+
+test('firstDataTime: playhead jumps to the earliest report inside the window', () => {
+  const a = { t: Float64Array.from([100, 200, 300]) };
+  const b = { t: Float64Array.from([250, 400]) };
+  assert.equal(firstDataTime([a, b], 0, 1000), 100);
+  assert.equal(firstDataTime([a, b], 150, 1000), 200);
+  assert.equal(firstDataTime([a, b], 200, 1000), 200); // report exactly at start
+  assert.equal(firstDataTime([a, b], 500, 1000), 500); // nothing inside: keep start
+  assert.equal(firstDataTime([], 0, 1000), 0);
 });
