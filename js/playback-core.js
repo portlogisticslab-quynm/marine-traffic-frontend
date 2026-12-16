@@ -176,3 +176,15 @@ export function prepareHistory(payload) {
     lon: Float64Array.from(v.lon),
   }));
 }
+
+// Earliest report time in [start, end] over all vessels, or `start` when there is none.
+// The playhead starts here so the map is not empty when data begins after the window start
+// (e.g. the window opens at 00:00 local but the first report is at 07:00).
+export function firstDataTime(vessels, start, end) {
+  let first = Infinity;
+  for (const v of vessels) {
+    const k = bisectRight(v.t, start - 1e-9) + 1; // first report at or after start
+    if (k < v.t.length && v.t[k] <= end && v.t[k] < first) first = v.t[k];
+  }
+  return Number.isFinite(first) ? first : start;
+}
