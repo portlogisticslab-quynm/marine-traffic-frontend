@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mô phỏng năng lực luồng – Cái Mép – Thị Vải</title>
+  <link rel="stylesheet" href="css/analytics.css">
+  <link rel="stylesheet" href="css/capacity.css">
+  <script src="https://unpkg.com/plotly.js-dist-min@2.35.2/plotly.min.js"
+          integrity="sha384-cCVCZkAjYNxaYKbM8lsArLznDF/SvMFr1jcZrvOpSTCa0W40ZAdLzHCEulnUa5i7"
+          crossorigin="anonymous"></script>
+</head>
+<body class="viz-root">
+  <header class="topbar">
+    <h1>Mô phỏng năng lực luồng</h1>
+    <nav class="nav"><a href="playback.html">Phát lại</a> · <a href="review.html">Ghi nhãn</a> · <a href="analytics.html">Giao thông</a></nav>
+    <form id="run-form" class="filters">
+      <label>Kịch bản <select id="scenario"></select></label>
+      <label title="Bỏ trống = theo kịch bản">Hệ số lưu lượng <input type="number" id="growth" min="0.1" max="5" step="0.1" placeholder="mặc định"></label>
+      <label>Số lần lặp <input type="number" id="reps" min="1" max="200" value="30"></label>
+      <button type="submit" id="run">Chạy mô phỏng</button>
+      <button type="button" id="show" class="button secondary">Xem kết quả gần nhất</button>
+      <span id="status" class="status" role="status"></span>
+    </form>
+  </header>
+
+  <div id="meta" class="meta">–</div>
+
+  <main class="content">
+    <section class="grid">
+      <article class="card">
+        <header><h2>Hàm rủi ro thực nghiệm</h2></header>
+        <p class="hint">Số encounter High (route-aware) kỳ vọng theo (đoạn, giờ). Chỉ báo xung đột tiềm năng, không phải xác suất va chạm.</p>
+        <div id="risk" class="empty">–</div>
+      </article>
+      <article class="card">
+        <header><h2>Kiểm định (phát lại tháng đã qua)</h2></header>
+        <p class="hint">Sai số mục tiêu ±15 % cho thời gian chờ P50/P95 và occupancy từng đoạn.</p>
+        <div id="validation" class="empty">–</div>
+      </article>
+    </section>
+
+    <section aria-labelledby="res-title" class="card">
+      <header><h2 id="res-title">Kết quả kịch bản</h2><span id="run-id" class="hint"></span></header>
+      <p id="res-desc" class="hint"></p>
+      <div class="kpis" id="kpis">
+        <div class="kpi"><span class="kpi-label">Lượt tàu cập bến / ngày</span><span id="k-thr" class="kpi-value">–</span><span id="k-thr-sub" class="kpi-sub"></span></div>
+        <div class="kpi"><span class="kpi-label">Thời gian chờ ở khu neo P50 / P95</span><span id="k-wait" class="kpi-value">–</span><span id="k-wait-sub" class="kpi-sub"></span></div>
+        <div class="kpi"><span class="kpi-label">Mức phục vụ (chờ TB / lượt)</span><span id="k-los" class="kpi-value">–</span><span id="k-los-sub" class="kpi-sub"></span></div>
+        <div class="kpi"><span class="kpi-label">Encounter High kỳ vọng / ngày</span><span id="k-risk" class="kpi-value">–</span><span id="k-risk-sub" class="kpi-sub"></span></div>
+      </div>
+      <div class="grid">
+        <div><h3>Thông lượng theo cỡ tàu (lượt/ngày, KTC 95 %)</h3><div id="c-thr" class="plot"></div></div>
+        <div><h3>Chiếm dụng đoạn luồng (%, KTC 95 %)</h3><div id="c-occ" class="plot"></div></div>
+      </div>
+      <table class="table" id="seg-table"><caption>Theo đoạn luồng (trung bình [KTC 95 %])</caption></table>
+    </section>
+
+    <section class="card" aria-labelledby="fr-title">
+      <header><h2 id="fr-title">Đường biên an toàn – năng lực</h2></header>
+      <form id="fr-form" class="tide-form">
+        <label>Phạm vi
+          <select id="fr-segment">
+            <option value="">Toàn luồng (lượt cập bến/ngày)</option>
+            <option value="S1">Đoạn S1</option><option value="S2">Đoạn S2</option>
+            <option value="S3">Đoạn S3</option><option value="S4">Đoạn S4</option>
+          </select>
+        </label>
+        <label>Rủi ro
+          <select id="fr-metric">
+            <option value="per_1000_passages">Encounter High / 1000 lượt</option>
+            <option value="per_day">Encounter High / ngày</option>
+          </select>
+        </label>
+        <label>Ngưỡng <input type="number" id="fr-threshold" min="0" step="0.1"></label>
+        <button type="submit">Cập nhật</button>
+      </form>
+      <p id="fr-safe" class="safe">–</p>
+      <div id="c-frontier" class="plot tall"></div>
+      <table class="table" id="fr-table"><caption>Các điểm (lần chạy gần nhất của mỗi kịch bản / mức tăng lưu lượng)</caption></table>
+    </section>
+  </main>
+  <footer class="footer">
+    Kết quả mô phỏng. Công cụ hỗ trợ quyết định, không thay thế VTS. Mọi thời gian hiển thị theo giờ Việt Nam.
+  </footer>
+  <script type="module" src="js/capacity.js"></script>
+</body>
+</html>
