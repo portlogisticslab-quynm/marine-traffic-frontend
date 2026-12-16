@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phát lại hành trình tàu – Cái Mép – Thị Vải</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/playback.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Phát lại hành trình tàu · luồng Cái Mép – Thị Vải</h1>
+    <form id="query" class="query">
+      <label>Ngày <input type="date" id="date" required></label>
+      <label>Từ <select id="hour-from"></select></label>
+      <label>đến <select id="hour-to"></select></label>
+      <button type="submit" id="load">Tải dữ liệu</button>
+      <span id="status" class="status" role="status"></span>
+    </form>
+  </header>
+
+  <main class="layout">
+    <div id="map" class="map" aria-label="Bản đồ phát lại"></div>
+    <aside class="side">
+      <section>
+        <h2>Transit trong khoảng</h2>
+        <div id="transit-summary" class="summary">–</div>
+        <ul id="transit-list" class="transit-list"></ul>
+      </section>
+      <section>
+        <h2>Màu theo loại tàu</h2>
+        <ul id="legend" class="legend"></ul>
+        <p class="hint">Mũi tên xoay theo hướng mũi tàu (hoặc COG), dài theo chiều dài tàu khi
+          phóng to; vệt phía sau là 10 phút hành trình gần nhất. Nhấp vào tàu để xem thông tin.</p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="player">
+    <button id="play" type="button" disabled aria-label="Phát / tạm dừng">▶</button>
+    <label class="speed">Tốc độ
+      <select id="speed">
+        <option value="1">1×</option>
+        <option value="2">2×</option>
+        <option value="5">5×</option>
+        <option value="10" selected>10×</option>
+        <option value="30">30×</option>
+        <option value="60">60×</option>
+      </select>
+    </label>
+    <input id="slider" type="range" min="0" max="1" step="1" value="0" disabled
+           aria-label="Thời điểm phát">
+    <output id="clock" class="clock">--/--/---- --:--:--</output>
+    <span id="visible" class="visible"></span>
+  </footer>
+
+  <div id="notice" class="notice">
+    Công cụ hỗ trợ quyết định, không thay thế VTS. Dữ liệu AIS lịch sử, giờ hiển thị theo
+    Asia/Ho_Chi_Minh; tuổi dữ liệu của từng tàu hiện trong bảng thông tin.
+    <span id="gis-note"></span>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script type="module" src="js/playback.js"></script>
+</body>
+</html>
