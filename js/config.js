@@ -21,12 +21,41 @@ function defaultBase() {
 export const API_BASE = (fromQuery || window.localStorage.getItem('pti.apiBase') || defaultBase())
   .replace(/\/$/, '');
 
+// JWT from the login form of index.html (phase 6). Same origin pages (analytics, capacity,
+// review, playback) share it through localStorage.
+const TOKEN_KEY = 'pti.token';
+
+export function getToken() {
+  try {
+    const raw = window.localStorage.getItem(TOKEN_KEY);
+    if (!raw) return null;
+    const t = JSON.parse(raw);
+    if (t.expires_at && Date.parse(t.expires_at) < Date.now()) {
+      window.localStorage.removeItem(TOKEN_KEY);
+      return null;
+    }
+    return t;
+  } catch {
+    return null;
+  }
+}
+
+export function setToken(login) {
+  if (login) window.localStorage.setItem(TOKEN_KEY, JSON.stringify(login));
+  else window.localStorage.removeItem(TOKEN_KEY);
+}
+
+export function authHeaders() {
+  const t = getToken();
+  return t ? { Authorization: `Bearer ${t.access_token}` } : {};
+}
+
 export async function apiGet(path, query = {}) {
   const url = new URL(`${API_BASE}${path}`, window.location.href);
   for (const [k, v] of Object.entries(query)) {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
   }
-  const res = await fetch(url);
+  const res = await fetch(url, { headers: authHeaders() });
   if (!res.ok) {
     let detail = res.statusText;
     try {
@@ -39,10 +68,22 @@ export async function apiGet(path, query = {}) {
   return res.json();
 }
 
+/** WebSocket URL of an API path, with the token as a query parameter. */
+export function wsUrl(path, query = {}) {
+  const url = new URL(`${API_BASE}${path}`, window.location.href);
+  url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
+  const t = getToken();
+  if (t) url.searchParams.set('token', t.access_token);
+  for (const [k, v] of Object.entries(query)) {
+    if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
+  }
+  return url.toString();
+}
+
 export async function apiPost(path, body, headers = {}) {
   const res = await fetch(new URL(`${API_BASE}${path}`, window.location.href), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json', ...authHeaders(), ...headers },
     body: JSON.stringify(body),
   });
   if (!res.ok) {

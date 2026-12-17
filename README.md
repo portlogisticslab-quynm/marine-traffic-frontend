@@ -15,6 +15,9 @@ Backend, database và Docker Compose nằm ở repo
 ## Cấu trúc
 
 ```
+index.html               trang chính (giai đoạn 6): 4 tab Bản đồ trực tiếp · Rủi ro va chạm · Phân tích giao thông · Năng lực luồng
+css/live.css, js/live.js bản đồ trực tiếp (WebSocket + đồng bộ lại REST), danh sách cảnh báo, bộ lọc, đăng nhập
+js/live-core.js          hàm thuần của bản đồ trực tiếp (tuổi dữ liệu, bộ lọc, gộp delta, kiểm tra seq) – có unit test
 playback.html            màn hình phát lại hành trình tàu (giai đoạn 2)
 review.html              ghi nhãn chuyên gia cho tình huống gặp tàu (giai đoạn 3)
 analytics.html           dashboard giao thông và năng lực luồng (giai đoạn 4, Plotly)
@@ -43,13 +46,35 @@ tests/                   unit test (node --test)
    python -m http.server 8080
    ```
 
-3. Mở `http://localhost:8080/playback.html` (phát lại) hoặc
+3. Mở `http://localhost:8080/` (trang chính, bản đồ trực tiếp), `http://localhost:8080/playback.html` (phát lại) hoặc
    `http://localhost:8080/review.html?date=2026-12-14` (ghi nhãn tình huống gặp tàu), hoặc
    `http://localhost:8080/analytics.html?date=2026-11-01&days=30` (dashboard giao thông).
    Trang dùng ES module nên không mở trực tiếp bằng `file://` được.
 
 Đổi địa chỉ API: thêm `?api=https://api.example.vn` vào URL (được nhớ trong trình duyệt; `?api=`
 rỗng để xóa).
+
+## Trang chính – bản đồ trực tiếp (`index.html`)
+
+- Banner cố định: "Công cụ hỗ trợ phân tích – không thay thế VTS", trạng thái trạm thu (bản
+  tin/phút, tuổi bản tin cuối), chấm kết nối (xanh = trực tiếp, vàng = đang kết nối, đỏ = mất
+  kết nối, tự nối lại sau 1, 2, 4 … tối đa 30 s).
+- Tàu vẽ theo heading (không có thì COG, không có cả hai thì hình tròn), màu theo loại, mờ dần
+  theo tuổi dữ liệu; > 3 phút màu xám; > 10 phút ẩn (bật "Hiện tàu mất tín hiệu" để thấy, gạch
+  chéo). Ngưỡng do backend gửi (`live.stale_after_s`, `live.hide_after_s`).
+- Cặp tàu cảnh báo: đường nối hai tàu, nhãn `D_meet … · t_meet m:ss`, màu theo mức (cao đỏ,
+  trung bình cam). Nhãn luôn hiện khi phóng to ≥ 14 hoặc ≤ 12 cảnh báo, còn lại di chuột/chạm
+  để xem. Danh sách bên phải (điện thoại/iPad dọc: nút "Cảnh báo" mở bảng trượt từ dưới lên),
+  nhấp để phóng tới cặp tàu; mỗi cảnh báo hiện tuổi dữ liệu.
+- Bộ lọc: loại tàu, chiều dài, đoạn luồng, mức rủi ro, chỉ hiện tàu đang có cảnh báo.
+- Tab "Rủi ro va chạm": bảng cảnh báo đang mở và đã đóng (1–24 giờ), so sánh route-aware và std.
+  Tab 3–4 nhúng `analytics.html` và `capacity.html`.
+- Đăng nhập (nút góc phải): token lưu trong trình duyệt, các trang khác dùng chung. Khách = vai
+  trò Viewer (chỉ bản đồ, có thể trễ N phút theo hợp đồng dữ liệu); cảnh báo và tab 2–4 cần
+  Researcher trở lên.
+- Giao thức: mở WebSocket `/api/v1/ws/live`, nhận `hello` rồi gọi `GET /api/v1/ais/live?bbox=…`
+  và `GET /api/v1/collision/current` để đồng bộ; sau đó áp dụng `delta`. Mỗi message có `seq`
+  tăng 1; thấy lệch seq hoặc mất kết nối thì đồng bộ lại bằng REST.
 
 ## Màn hình phát lại (`playback.html`)
 
