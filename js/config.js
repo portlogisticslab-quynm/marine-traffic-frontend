@@ -113,3 +113,32 @@ export async function apiPost(path, body, headers = {}) {
   }
   return res.json();
 }
+
+// Banner from the backend (/health "notice", DATA_NOTICE on the server), e.g. while the
+// database holds the synthetic demo data set. Shown once per page, not inside the tab iframes.
+async function showDataNotice() {
+  if (window.top !== window) return;
+  try {
+    const res = await apiFetch(new URL(`${API_BASE}/health`, window.location.href).toString());
+    const notice = (await res.json()).notice;
+    if (!notice || document.getElementById('pti-data-notice')) return;
+    const bar = document.createElement('div');
+    bar.id = 'pti-data-notice';
+    bar.setAttribute('role', 'status');
+    bar.textContent = notice;
+    // Fixed overlay (pages use grid layouts on <body>; an extra child would shift the rows).
+    // pointer-events: none so it never blocks the map or buttons underneath.
+    bar.style.cssText =
+      'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10000;' +
+      'max-width:calc(100vw - 24px);box-sizing:border-box;pointer-events:none;' +
+      'background:rgba(180,83,9,.92);color:#fff;font:600 13px/1.35 system-ui,sans-serif;' +
+      'padding:6px 14px;border-radius:999px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)';
+    document.body.append(bar);
+  } catch {
+    /* no banner when the backend is unreachable */
+  }
+}
+if (typeof document !== 'undefined') {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', showDataNotice);
+  else showDataNotice();
+}
