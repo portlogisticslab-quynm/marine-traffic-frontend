@@ -132,4 +132,4 @@ node --test
   thì gửi lại **đúng lần gọi đó** sang `https://api-traffic-home.ose.vn`. 503 = chỉ đọc, không chuyển.
   WebSocket bản đồ trực tiếp đi thẳng `wss://api-traffic-vps.ose.vn`.
 - `?api=<url>` ghim một backend (nhớ trong trình duyệt), `?api=` (rỗng) bỏ ghim.
-- `_headers`: header bảo mật và cache 5 phút cho js/css.
+- `_headers`: header bảo mật (iframe chỉ cho cùng nguồn: các tab của index.html nhúng analytics.html, capacity.html) và cache 5 phút cho js/css.
