@@ -1,7 +1,7 @@
 // Backend API base URL. The frontend only calls this backend, never an AIS provider directly.
 //
 // Order: ?api=<url> in the page URL (remembered in localStorage; ?api= with no value clears it),
-// then a saved value, then the production hosts of traffic.ose.vn (Worker + home backup + VPS for
+// then a saved value, then the production hosts of marine-traffic.ose.vn (Worker + home backup + VPS for
 // the WebSocket, see config-core.js), then the same origin when the page is served by the API
 // itself (port 8000), else port 8000 on the same host (local development).
 import { isGatewayFailure, rebase, resolveBases } from './config-core.js';
@@ -20,7 +20,7 @@ export const BACKUP_BASE = BASES.backup;
 export const DIRECT_BASE = BASES.direct;
 
 /**
- * fetch() against the backend. On traffic.ose.vn, when the Worker cannot be reached (network
+ * fetch() against the backend. On marine-traffic.ose.vn, when the Worker cannot be reached (network
  * error, 502, 504) this one call is sent again to the home server (read-only); nothing is
  * remembered, so the next call tries the Worker again.
  */

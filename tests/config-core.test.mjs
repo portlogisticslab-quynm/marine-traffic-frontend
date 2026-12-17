@@ -16,6 +16,14 @@ test('production host uses the Worker, home backup and VPS for the WebSocket', (
   });
 });
 
+test('marine-traffic.ose.vn and the traffic.ose.vn alias map to the same backends', () => {
+  const a = resolveBases(loc('https:', 'marine-traffic.ose.vn'), null);
+  const b = resolveBases(loc('https:', 'traffic.ose.vn'), null);
+  assert.deepEqual(a, b);
+  assert.equal(a.api, 'https://api-traffic.ose.vn');
+  assert.equal(a.failover, true);
+});
+
 test('forced ?api= wins, has no backup and strips the trailing slash', () => {
   const b = resolveBases(loc('https:', 'traffic.ose.vn'), 'https://api-traffic-vps.ose.vn/');
   assert.deepEqual(b, {

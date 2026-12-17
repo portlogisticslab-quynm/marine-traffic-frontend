@@ -1,18 +1,22 @@
 // Pure helpers for choosing the backend (unit-tested in tests/config-core.test.mjs).
 //
-// Production (traffic.ose.vn, phase 7):
+// Production (marine-traffic.ose.vn, phase 7):
 //   api    = Cloudflare Worker "ose-failover": VPS first, home server (READ_ONLY) when the VPS is down.
 //   backup = home server directly, used only for the one call that could not reach the Worker
 //            (network error, 502, 504). 503 is NOT a server failure: it means read-only.
 //   direct = VPS directly, for the live WebSocket (long-lived, not proxied by the Worker).
 // The browser never pins the backup: every call tries the Worker first.
 
+const TRAFFIC_BACKENDS = {
+  api: 'https://api-traffic.ose.vn',
+  backup: 'https://api-traffic-home.ose.vn',
+  direct: 'https://api-traffic-vps.ose.vn',
+};
+
+// Pages custom domain marine-traffic.ose.vn; traffic.ose.vn kept as an alias.
 export const PRODUCTION_HOSTS = {
-  'traffic.ose.vn': {
-    api: 'https://api-traffic.ose.vn',
-    backup: 'https://api-traffic-home.ose.vn',
-    direct: 'https://api-traffic-vps.ose.vn',
-  },
+  'marine-traffic.ose.vn': TRAFFIC_BACKENDS,
+  'traffic.ose.vn': TRAFFIC_BACKENDS,
 };
 
 const trim = (s) => (s || '').replace(/\/$/, '');

@@ -124,8 +124,8 @@ node --test
 
 ## Triển khai (giai đoạn 7)
 
-- Cloudflare Pages build từ repo này (không cần build step, thư mục gốc), tên miền `traffic.ose.vn`.
-- Trên `traffic.ose.vn`, `js/config-core.js` chọn backend: `https://api-traffic.ose.vn` (Worker
+- Cloudflare Pages build từ repo này (không cần build step, thư mục gốc), tên miền `marine-traffic.ose.vn`.
+- Trên `marine-traffic.ose.vn`, `js/config-core.js` chọn backend: `https://api-traffic.ose.vn` (Worker
   ose-failover: VPS trước, máy nhà chỉ đọc sau); chỉ khi không tới được Worker (lỗi mạng, 502, 504)
   thì gửi lại **đúng lần gọi đó** sang `https://api-traffic-home.ose.vn`. 503 = chỉ đọc, không chuyển.
   WebSocket bản đồ trực tiếp đi thẳng `wss://api-traffic-vps.ose.vn`.
