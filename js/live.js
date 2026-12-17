@@ -269,7 +269,7 @@ function renderAlerts() {
     li.innerHTML = `
       <span class="lvl" style="background:${color}">${LEVEL_LABEL[a.level] ?? a.level}</span>
       <div class="pair"><b>${escapeHtml(vesselName(a.vessel_a))}</b> ↔ <b>${escapeHtml(vesselName(a.vessel_b))}</b></div>
-      <div class="meet">${alertLabel(a)}${a.route_fallback ? ' <span class="fb" title="Ngoài luồng hoặc không chạy dọc luồng: dùng CPA chuẩn">(std)</span>' : ''}</div>
+      <div class="meet">${alertLabel(a)}${a.route_fallback ? ' <span class="fb" title="Cả hai tàu đều không chạy dọc luồng: dùng CPA chuẩn">(std)</span>' : ''}</div>
       <div class="meta">${a.segment ?? 'ngoài luồng'} · std: ${LEVEL_LABEL[a.level_std] ?? '–'} · ${a.status === 'open' ? `mở ${formatLocal(epoch(a.opened_at)).slice(0, 8)}${LEVEL_RANK[a.level] < LEVEL_RANK.medium ? ' · đang giảm, chờ đóng' : ''}` : `đã đóng (${CLOSE_REASON[a.close_reason] ?? a.close_reason ?? ''})`}</div>
       <div class="age ${old ? 'old' : ''}">Tuổi dữ liệu: ${formatAge(age)}</div>`;
     li.addEventListener('click', () => focusAlert(a.alert_id));
