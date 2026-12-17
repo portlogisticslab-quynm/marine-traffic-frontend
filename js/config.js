@@ -1,8 +1,10 @@
 // Backend API base URL. The frontend only calls this backend, never an AIS provider directly.
 //
-// Order: ?api=<url> in the page URL (remembered in localStorage), then a saved value, then the
-// same origin when the page is served by the API itself (port 8000), else port 8000 on the
-// same host (local development: frontend on :8080, API on :8000).
+// Order: ?api=<url> in the page URL (remembered in localStorage; ?api= with no value clears it),
+// then a saved value, then the production hosts of traffic.ose.vn (Worker + home backup + VPS for
+// the WebSocket, see config-core.js), then the same origin when the page is served by the API
+// itself (port 8000), else port 8000 on the same host (local development).
+import { isGatewayFailure, rebase, resolveBases } from './config-core.js';
 
 const params = new URLSearchParams(window.location.search);
 const fromQuery = params.get('api');
@@ -11,15 +13,29 @@ if (fromQuery !== null) {
   else window.localStorage.removeItem('pti.apiBase');
 }
 
-function defaultBase() {
-  const { protocol, hostname, port } = window.location;
-  if (port === '8000') return '';
-  if (protocol === 'file:') return 'http://localhost:8000';
-  return `${protocol}//${hostname}:8000`;
-}
+const BASES = resolveBases(window.location, fromQuery || window.localStorage.getItem('pti.apiBase'));
 
-export const API_BASE = (fromQuery || window.localStorage.getItem('pti.apiBase') || defaultBase())
-  .replace(/\/$/, '');
+export const API_BASE = BASES.api;
+export const BACKUP_BASE = BASES.backup;
+export const DIRECT_BASE = BASES.direct;
+
+/**
+ * fetch() against the backend. On traffic.ose.vn, when the Worker cannot be reached (network
+ * error, 502, 504) this one call is sent again to the home server (read-only); nothing is
+ * remembered, so the next call tries the Worker again.
+ */
+export async function apiFetch(url, options = {}) {
+  const href = String(url);
+  const canFailover = BASES.failover && BACKUP_BASE && href.startsWith(API_BASE);
+  try {
+    const res = await fetch(href, options);
+    if (!canFailover || !isGatewayFailure(res.status)) return res;
+  } catch (e) {
+    if (!canFailover) throw e;
+  }
+  console.warn('[PTI] Worker unreachable, retrying this call on the read-only backup');
+  return fetch(rebase(href, API_BASE, BACKUP_BASE), options);
+}
 
 // JWT from the login form of index.html (phase 6). Same origin pages (analytics, capacity,
 // review, playback) share it through localStorage.
@@ -55,7 +71,7 @@ export async function apiGet(path, query = {}) {
   for (const [k, v] of Object.entries(query)) {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v);
   }
-  const res = await fetch(url, { headers: authHeaders() });
+  const res = await apiFetch(url.toString(), { headers: authHeaders() });
   if (!res.ok) {
     let detail = res.statusText;
     try {
@@ -70,7 +86,7 @@ export async function apiGet(path, query = {}) {
 
 /** WebSocket URL of an API path, with the token as a query parameter. */
 export function wsUrl(path, query = {}) {
-  const url = new URL(`${API_BASE}${path}`, window.location.href);
+  const url = new URL(`${DIRECT_BASE}${path}`, window.location.href);
   url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
   const t = getToken();
   if (t) url.searchParams.set('token', t.access_token);
@@ -81,7 +97,7 @@ export function wsUrl(path, query = {}) {
 }
 
 export async function apiPost(path, body, headers = {}) {
-  const res = await fetch(new URL(`${API_BASE}${path}`, window.location.href), {
+  const res = await apiFetch(new URL(`${API_BASE}${path}`, window.location.href).toString(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...authHeaders(), ...headers },
     body: JSON.stringify(body),
