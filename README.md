@@ -121,3 +121,15 @@ rỗng để xóa).
 ```bash
 node --test
 ```
+
+## Triển khai (giai đoạn 7)
+
+- Cloudflare Pages build từ repo này (không cần build step, thư mục gốc), tên miền `marine-traffic.ose.vn`.
+  Production branch phải là nhánh có `index.html` (hiện là `claude/project-thread-3wl07m`; đổi về `main`
+  sau khi gộp PR). `main` lúc này chỉ có khung giai đoạn 0 nên trang gốc trả 404.
+- Trên `marine-traffic.ose.vn`, `js/config-core.js` chọn backend: `https://api-traffic.ose.vn` (Worker
+  ose-failover: VPS trước, máy nhà chỉ đọc sau); chỉ khi không tới được Worker (lỗi mạng, 502, 504)
+  thì gửi lại **đúng lần gọi đó** sang `https://api-traffic-home.ose.vn`. 503 = chỉ đọc, không chuyển.
+  WebSocket bản đồ trực tiếp đi thẳng `wss://api-traffic-vps.ose.vn`.
+- `?api=<url>` ghim một backend (nhớ trong trình duyệt), `?api=` (rỗng) bỏ ghim.
+- `_headers`: header bảo mật (iframe chỉ cho cùng nguồn: các tab của index.html nhúng analytics.html, capacity.html) và cache 5 phút cho js/css.

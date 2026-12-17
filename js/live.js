@@ -328,6 +328,14 @@ function fmtT(s) {
   return `${s < 0 ? '-' : ''}${Math.floor(a / 60)}:${String(a % 60).padStart(2, '0')}`;
 }
 
+// Open alert: current level (max so far). Closed alert: the highest level it reached, since the
+// level at closing is always below the alert threshold ("Không" would read as "no risk").
+function levelCell(a) {
+  const badge = (lvl) => `<span class="lvl" style="background:${LEVEL_COLOR[lvl]}">${LEVEL_LABEL[lvl] ?? '–'}</span>`;
+  if (a.status === 'open') return `${badge(a.level)} (max ${LEVEL_LABEL[a.max_level] ?? '–'})`;
+  return `${badge(a.max_level ?? a.level)} cao nhất`;
+}
+
 function renderRiskTable() {
   const tbody = $('risk-table').querySelector('tbody');
   const live = [...store.alerts.values()];
@@ -339,7 +347,7 @@ function renderRiskTable() {
     tr.className = a.status;
     const cells = [
       a.status === 'open' ? 'Đang mở' : `Đã đóng – ${CLOSE_REASON[a.close_reason] ?? a.close_reason ?? ''}`,
-      `<span class="lvl" style="background:${LEVEL_COLOR[a.level]}">${LEVEL_LABEL[a.level]}</span> (max ${LEVEL_LABEL[a.max_level] ?? '–'})`,
+      levelCell(a),
       LEVEL_LABEL[a.level_std] ?? '–',
       `${escapeHtml(vesselName(a.vessel_a))} ↔ ${escapeHtml(vesselName(a.vessel_b))}`,
       ENCOUNTER_LABEL[a.encounter_type] ?? a.encounter_type ?? '–',

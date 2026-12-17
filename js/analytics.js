@@ -1,5 +1,5 @@
 // Traffic & capacity dashboard (phase 4). Calls only the project backend (API_BASE).
-import { API_BASE, apiGet, authHeaders } from './config.js';
+import { API_BASE, apiFetch, apiGet, authHeaders } from './config.js';
 import {
   DIRECTION_LABELS,
   ENTRY_GATE,
@@ -387,7 +387,7 @@ $('xlsx').addEventListener('click', async (ev) => {
   const url = $('xlsx').href;
   if (!url || url.endsWith('#')) return;
   try {
-    const res = await fetch(url, { headers: authHeaders() });
+    const res = await apiFetch(url, { headers: authHeaders() });
     if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
     const blob = await res.blob();
     const a = document.createElement('a');
