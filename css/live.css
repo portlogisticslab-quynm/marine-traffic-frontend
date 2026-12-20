@@ -2,7 +2,7 @@
 html, body { height: 100%; margin: 0; }
 body {
   display: grid;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto 1fr auto;
   height: 100dvh;
   font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: #1d2733;
@@ -58,10 +58,18 @@ button.secondary, .button.secondary {
 .tabs [role=tab][aria-selected=true] { background: #fff; font-weight: 600; color: #0f3b5f; }
 .count { background: #d62728; color: #fff; border-radius: 9px; padding: 0 6px; font-size: 12px; }
 
-main { position: relative; min-height: 0; }
+main { position: relative; min-height: 0; overflow: hidden; }
 .panel { display: none; position: absolute; inset: 0; }
 .panel.active { display: block; }
 .panel iframe { width: 100%; height: 100%; border: 0; background: #fff; }
+
+/* Site footer (copyright line), last row of the body grid. */
+.site-footer {
+  padding: 4px 12px; padding-bottom: max(4px, env(safe-area-inset-bottom));
+  background: #0f3b5f; color: #c9d6e2; font-size: 12px; text-align: center;
+}
+.site-footer a { color: #fff; text-decoration: none; }
+.site-footer a:hover, .site-footer a:focus { text-decoration: underline; }
 
 /* Live map */
 #tab-live.active { display: grid; grid-template-columns: 1fr 340px; }
@@ -183,12 +191,12 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top
     position: absolute; left: 0; right: 0; bottom: 0; z-index: 800; max-height: 55%;
     border-left: 0; border-top: 1px solid #d5dde5; border-radius: 12px 12px 0 0;
     box-shadow: 0 -2px 10px rgba(0,0,0,.2); transform: translateY(105%);
-    transition: transform .2s ease-out; padding-bottom: max(6px, env(safe-area-inset-bottom));
+    transition: transform .2s ease-out; padding-bottom: 6px;
   }
   .alerts.open { transform: none; }
   .alerts .icon { display: block; }
   .alerts-toggle {
-    display: block; position: absolute; right: 10px; bottom: max(28px, env(safe-area-inset-bottom));
+    display: block; position: absolute; right: 10px; bottom: 28px;
     z-index: 750; box-shadow: 0 1px 6px rgba(0,0,0,.3); min-height: 42px; padding: 6px 14px;
   }
   .alerts-toggle b { background: #d62728; color: #fff; border-radius: 9px; padding: 0 6px; }
