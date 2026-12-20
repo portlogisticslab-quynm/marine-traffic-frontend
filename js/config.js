@@ -128,8 +128,12 @@ async function showDataNotice() {
     bar.textContent = notice;
     // Fixed overlay (pages use grid layouts on <body>; an extra child would shift the rows).
     // pointer-events: none so it never blocks the map or buttons underneath.
+    // Sit above the page footer (copyright line on index.html) when there is one.
+    const footer = document.querySelector('body > footer.site-footer');
+    const bottom = (footer ? footer.offsetHeight : 0) + 14;
     bar.style.cssText =
-      'position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:10000;' +
+      `position:fixed;left:50%;bottom:${bottom}px;` +
+      'transform:translateX(-50%);z-index:10000;' +
       'max-width:calc(100vw - 24px);box-sizing:border-box;pointer-events:none;' +
       'background:rgba(180,83,9,.92);color:#fff;font:600 13px/1.35 system-ui,sans-serif;' +
       'padding:6px 14px;border-radius:999px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.25)';
